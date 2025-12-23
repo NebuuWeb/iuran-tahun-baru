@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrasi Iuran</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #121212;
+        color: #fff;
+    }
+
+    .app {
+        max-width: 480px;
+        margin: auto;
+        padding: 15px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .total {
+        text-align: center;
+        font-size: 18px;
+        margin-bottom: 15px;
+        background: #1f1f1f;
+        padding: 10px;
+        border-radius: 8px;
+    }
+
+    input, button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 10px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: none;
+    }
+
+    input {
+        background: #2a2a2a;
+        color: #fff;
+    }
+
+    button {
+        background: #0d6efd;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #444;
+    }
+
+    th {
+        background: #1f1f1f;
+    }
+
+    .hapus {
+        background: #dc3545;
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h2>Administrasi Iuran</h2>
+
+    <div class="total">
+        Total Iuran: <b id="total">Rp 0</b>
+    </div>
+
+    <input type="text" id="nama" placeholder="Nama">
+    <input type="number" id="jumlah" placeholder="Jumlah Iuran (Rp)">
+    <button onclick="tambah()">Tambah Iuran</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>Jumlah</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="data"></tbody>
+    </table>
+</div>
+
+<script>
+let dataIuran = JSON.parse(localStorage.getItem("iuran")) || [];
+
+function tampilkan() {
+    let tabel = document.getElementById("data");
+    tabel.innerHTML = "";
+    let total = 0;
+
+    dataIuran.forEach((item, index) => {
+        total += item.jumlah;
+        tabel.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${item.nama}</td>
+                <td>Rp ${item.jumlah}</td>
+                <td><button class="hapus" onclick="hapus(${index})">Hapus</button></td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("total").innerText = "Rp " + total;
+    localStorage.setItem("iuran", JSON.stringify(dataIuran));
+}
+
+function tambah() {
+    let nama = document.getElementById("nama").value;
+    let jumlah = document.getElementById("jumlah").value;
+
+    if (nama === "" || jumlah === "") {
+        alert("Lengkapi data!");
+        return;
+    }
+
+    dataIuran.push({
+        nama: nama,
+        jumlah: parseInt(jumlah)
+    });
+
+    document.getElementById("nama").value = "";
+    document.getElementById("jumlah").value = "";
+
+    tampilkan();
+}
+
+function hapus(index) {
+    dataIuran.splice(index, 1);
+    tampilkan();
+}
+
+tampilkan();
+</script>
+
+</body>
+</html>
